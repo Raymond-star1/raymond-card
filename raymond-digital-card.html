@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b1018">
+<title>付锐 Raymond · 数字名片</title>
+<style>
+  :root{
+    --bg:#0b1018;--bg2:#0e1420;
+    --gold:#c9a96a;--gold-lt:#e8d5a8;--gold-dp:#a8894f;
+    --gold-dim:rgba(201,169,106,.28);
+    --text:#ece7dd;--muted:#9a958b;
+    --serif-cn:"Songti SC","STSong","SimSun","Noto Serif SC",serif;
+    --serif-en:Georgia,"Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    background:
+      radial-gradient(1000px 680px at 50% -10%,rgba(201,169,106,.11),transparent 60%),
+      radial-gradient(760px 560px at 100% 110%,rgba(201,169,106,.05),transparent 60%),
+      linear-gradient(180deg,var(--bg),var(--bg2) 52%,#090d14);
+    background-attachment:fixed;color:var(--text);font-family:var(--sans);
+    line-height:1.8;overflow-x:hidden;
+  }
+  .progress{position:fixed;top:0;left:0;height:2px;width:0;z-index:99;
+    background:linear-gradient(90deg,var(--gold-dp),var(--gold-lt));
+    box-shadow:0 0 10px rgba(201,169,106,.5);transition:width .1s linear}
+  .wrap{max-width:620px;margin:0 auto;padding:0 26px}
+
+  /* ---------- cover ---------- */
+  .hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;
+    align-items:center;text-align:center;position:relative;padding:56px 0 40px}
+  .frame{position:absolute;inset:6% 7%;border:1px solid rgba(201,169,106,.15);pointer-events:none}
+  .frame::before,.frame::after{content:"";position:absolute;width:18px;height:18px;border-color:var(--gold);opacity:.65}
+  .frame::before{top:-1px;left:-1px;border-top:1px solid;border-left:1px solid}
+  .frame::after{bottom:-1px;right:-1px;border-bottom:1px solid;border-right:1px solid}
+  .photo{
+    width:118px;height:142px;position:relative;overflow:hidden;border:1px solid var(--gold);
+    background:linear-gradient(155deg,#1a2230,#0e1520);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:9px;margin-bottom:24px;
+  }
+  /* 放真实照片：删除下面 svg 与文字，改为 <img src="照片路径" style="width:100%;height:100%;object-fit:cover"> */
+  .photo svg{width:42px;height:42px;opacity:.45}
+  .photo .ph-text{font-family:var(--serif-cn);font-size:11px;letter-spacing:.2em;color:var(--muted);opacity:.8}
+  .photo{cursor:pointer;transition:border-color .3s,box-shadow .3s}
+  .photo:hover{border-color:var(--gold-lt);box-shadow:0 0 18px rgba(201,169,106,.28)}
+  .photo input{display:none}
+  .photo-placeholder-icon{width:42px;height:42px;opacity:.5}
+  .photo img{display:none;width:100%;height:100%;object-fit:cover;object-position:center 22%}
+  .photo .hint{position:absolute;bottom:0;left:0;right:0;font-size:9px;letter-spacing:.12em;
+    color:var(--gold-lt);background:linear-gradient(transparent,rgba(0,0,0,.72));
+    padding:16px 0 6px;text-align:center;opacity:0;transition:opacity .25s}
+  .photo:hover .hint{opacity:1}
+  .photo.filled .photo-placeholder-icon,.photo.filled .ph-text{display:none}
+  .photo.filled img{display:block}
+  .photo.filled .hint{opacity:.75}
+  .eyebrow{font-size:9px;letter-spacing:.36em;color:var(--gold);font-weight:600;margin-bottom:4px}
+  .eyebrow-cn{font-family:var(--serif-cn);font-size:11px;letter-spacing:.44em;color:var(--muted);margin-bottom:16px;text-indent:.44em}
+  .name{font-family:var(--serif-cn);font-size:clamp(50px,14vw,72px);font-weight:400;
+    letter-spacing:.16em;line-height:1.1;text-indent:.16em;
+    background:linear-gradient(160deg,#f3e6c4,var(--gold) 55%,var(--gold-dp));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 2px 18px rgba(201,169,106,.18))}
+  .name-en{font-family:var(--serif-en);font-style:italic;font-size:19px;letter-spacing:.14em;color:var(--gold-lt);margin-top:10px;opacity:.9}
+  .divider{width:58px;height:1px;background:var(--gold);opacity:.55;margin:22px auto}
+  .roles{display:flex;flex-direction:column;gap:8px}
+  .role-cn{font-family:var(--serif-cn);font-size:15px;letter-spacing:.16em;color:var(--text)}
+  .role-en{font-family:var(--serif-en);font-size:10px;letter-spacing:.18em;color:var(--gold);opacity:.85}
+  .hero-foot{position:absolute;bottom:3.4%;font-size:10px;letter-spacing:.22em;color:var(--muted);opacity:.65}
+  .scroll-hint{position:absolute;bottom:3.4%;right:26px;font-size:10px;letter-spacing:.2em;color:var(--gold);opacity:.6;animation:bob 2.2s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+
+  /* ---------- sections ---------- */
+  section{padding:72px 0;position:relative}
+  .sec-label{font-family:var(--serif-en);font-size:11px;letter-spacing:.34em;color:var(--gold)}
+  .sec-cn{font-family:var(--serif-cn);font-size:10px;letter-spacing:.4em;color:var(--muted);margin-top:4px}
+  .sec-title{font-family:var(--serif-cn);font-size:26px;font-weight:400;letter-spacing:.14em;color:var(--gold-lt);margin:14px 0 8px}
+  .rule{height:1px;background:linear-gradient(90deg,var(--gold-dim),transparent);margin:20px 0 28px}
+  .lead{font-family:var(--serif-cn);font-size:18px;line-height:2;color:var(--text)}
+  .lead em{font-style:normal;color:var(--gold-lt)}
+  p{font-size:14px;color:#cfcabd;line-height:1.95}
+
+  /* group + items */
+  .group{margin-bottom:26px}
+  .group-hd{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .group-hd .tag{font-family:var(--serif-cn);font-size:14px;letter-spacing:.14em;color:var(--gold)}
+  .group-hd .en{font-family:var(--serif-en);font-size:9px;letter-spacing:.2em;color:var(--muted)}
+  .group-hd .line{flex:1;height:1px;background:linear-gradient(90deg,var(--gold-dim),transparent)}
+  .item{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid rgba(201,169,106,.1)}
+  .item:last-child{border-bottom:none}
+  .item .idx{font-family:var(--serif-en);font-size:14px;color:var(--gold);min-width:20px;opacity:.85;padding-top:2px}
+  .item .t-cn{font-family:var(--serif-cn);font-size:14px;color:var(--text);letter-spacing:.04em}
+  .item .t-en{font-family:var(--serif-en);font-size:11px;color:var(--muted);margin-top:2px;line-height:1.5}
+
+  /* info */
+  .info{display:grid;grid-template-columns:1fr 1fr;gap:16px 22px}
+  .info .k{font-size:10px;letter-spacing:.16em;color:var(--gold)}
+  .info .k span{font-family:var(--serif-en);letter-spacing:.08em;opacity:.7;margin-left:4px}
+  .info .v{font-family:var(--serif-cn);font-size:13px;color:var(--text);margin-top:3px}
+  .info .v.ph{color:#6b675f;font-style:italic;font-family:var(--serif-en);font-size:12px}
+
+  /* back */
+  .back{min-height:62svh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+  .back .crest{width:46px;height:46px;margin-bottom:22px;opacity:.55}
+  .thanks{font-family:var(--serif-cn);font-size:22px;letter-spacing:.42em;text-indent:.42em;color:var(--gold-lt)}
+  .thanks-en{font-family:var(--serif-en);font-style:italic;font-size:13px;letter-spacing:.16em;color:var(--gold);margin-top:12px;opacity:.85}
+  .back-rule{width:50px;height:1px;background:var(--gold);opacity:.5;margin:26px auto}
+  .back-sign{font-family:var(--serif-cn);font-size:12px;color:var(--muted);letter-spacing:.12em;line-height:2}
+  .back-sign em{font-family:var(--serif-en);font-style:italic;letter-spacing:.04em}
+
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+  .d1{transition-delay:.1s}.d2{transition-delay:.2s}
+  @media (min-width:560px){section{padding:88px 0}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<!-- ============ COVER ============ -->
+<header class="hero">
+  <div class="frame"></div>
+  <div class="wrap" style="display:flex;flex-direction:column;align-items:center;width:100%">
+    <label class="photo reveal in" id="photoBox" title="点击上传照片">
+      <input type="file" id="photoInput" accept="image/*">
+      <img id="photoImg" alt="照片">
+      <svg class="photo-placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="#c9a96a" stroke-width="1.3" aria-hidden="true">
+        <rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1-2h6l1 2"/>
+      </svg>
+      <div class="ph-text">点击上传照片</div>
+      <span class="hint">点击更换</span>
+    </label>
+    <div class="eyebrow reveal in">D I G I T A L &nbsp; C A R D</div>
+    <div class="eyebrow-cn reveal in">数 字 名 片</div>
+    <h1 class="name reveal in d1">付 锐</h1>
+    <div class="name-en reveal in d1">Raymond Fu</div>
+    <div class="divider reveal in d2"></div>
+    <div class="roles reveal in d2">
+      <div class="role-cn">英语教师 · 匹克球国家二级裁判员</div>
+      <div class="role-en">ENGLISH EDUCATOR · CERTIFIED PICKLEBALL REFEREE, LEVEL II</div>
+    </div>
+  </div>
+  <div class="hero-foot">安 徽 · 合 肥 &nbsp; · &nbsp; 2 0 2 6</div>
+  <div class="scroll-hint">向 下 翻 阅 ↓</div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ 01 关于我 ============ -->
+  <section id="s1">
+    <div class="reveal">
+      <div class="sec-label">ABOUT ME</div><div class="sec-cn">关 于 我</div>
+      <h2 class="sec-title">讲台与球场之间</h2><div class="rule"></div>
+    </div>
+    <div class="reveal d1">
+      <p class="lead">一重身份在讲台，一重身份在球场。<br>说到底都是同一件事——<em>把事情讲明白，把乐趣护周全</em>。</p>
+      <p>教英语，专注 PETS4 / PETS5，把词汇、语法与应试讲透；吹哨执裁，守的是规则，护的是公平。两者看似无关，内里都是"把复杂的事讲清楚"的本事。</p>
+    </div>
+  </section>
+
+  <!-- ============ 02 擅长之事 ============ -->
+  <section id="s2">
+    <div class="reveal">
+      <div class="sec-label">EXPERTISE</div><div class="sec-cn">擅 长 之 事</div>
+      <h2 class="sec-title">我所擅长的</h2><div class="rule"></div>
+    </div>
+    <div class="reveal d1">
+      <div class="group">
+        <div class="group-hd"><span class="tag">英语教学</span><span class="en">ENGLISH EDUCATION</span><span class="line"></span></div>
+        <div class="item"><div class="idx">01</div><div><div class="t-cn">PETS4 / PETS5 课程讲授</div><div class="t-en">PETS-4 / PETS-5 Course Teaching</div></div></div>
+        <div class="item"><div class="idx">02</div><div><div class="t-cn">高频词汇与词根词缀精讲</div><div class="t-en">Vocabulary &amp; Word-Root Instruction</div></div></div>
+        <div class="item"><div class="idx">03</div><div><div class="t-cn">应试技巧与真题精研</div><div class="t-en">Exam Strategies &amp; Past-Paper Analysis</div></div></div>
+      </div>
+      <div class="group">
+        <div class="group-hd"><span class="tag">匹克球</span><span class="en">PICKLEBALL</span><span class="line"></span></div>
+        <div class="item"><div class="idx">01</div><div><div class="t-cn">赛事执裁与规则解读</div><div class="t-en">Refereeing &amp; Rules Interpretation</div></div></div>
+        <div class="item"><div class="idx">02</div><div><div class="t-cn">技战术分析与教学</div><div class="t-en">Technique, Tactics &amp; Coaching</div></div></div>
+        <div class="item"><div class="idx">03</div><div><div class="t-cn">赛事组织与活动策划</div><div class="t-en">Event Organization &amp; Planning</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 可做之事 ============ -->
+  <section id="s3">
+    <div class="reveal">
+      <div class="sec-label">HOW I CAN HELP</div><div class="sec-cn">可 做 之 事</div>
+      <h2 class="sec-title">我能提供的</h2><div class="rule"></div>
+    </div>
+    <div class="reveal d1">
+      <div class="item"><div class="idx">01</div><div><div class="t-cn">定制英语课程与讲义</div><div class="t-en">Tailored English Courses &amp; Materials</div></div></div>
+      <div class="item"><div class="idx">02</div><div><div class="t-cn">词汇速记专项培训</div><div class="t-en">Vocabulary Memory-Boosting Workshops</div></div></div>
+      <div class="item"><div class="idx">03</div><div><div class="t-cn">匹克球规则咨询与执裁</div><div class="t-en">Pickleball Rules Consulting &amp; Refereeing</div></div></div>
+      <div class="item"><div class="idx">04</div><div><div class="t-cn">球类社群活动组织</div><div class="t-en">Racket-Sport Community Events</div></div></div>
+    </div>
+  </section>
+
+  <!-- ============ 04 基本信息 ============ -->
+  <section id="s4">
+    <div class="reveal">
+      <div class="sec-label">AT A GLANCE</div><div class="sec-cn">基 本 信 息</div>
+      <h2 class="sec-title">联系方式</h2><div class="rule"></div>
+    </div>
+    <div class="reveal d1">
+      <div class="info">
+        <div><div class="k">姓名 <span>NAME</span></div><div class="v">付锐 · Raymond Fu</div></div>
+        <div><div class="k">城市 <span>BASED IN</span></div><div class="v">中国 · 安徽 · 合肥</div></div>
+        <div><div class="k">电话 <span>MOBILE</span></div><div class="v">15795472618</div></div>
+        <div><div class="k">微信 <span>WECHAT</span></div><div class="v">Ray480813611</div></div>
+        <div><div class="k">邮箱 <span>EMAIL</span></div><div class="v">1798559503@qq.com</div></div>
+        <div><div class="k">领域 <span>FIELD</span></div><div class="v">英语教育 · 匹克球</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BACK ============ -->
+  <section class="back">
+    <div class="reveal">
+      <svg class="crest" viewBox="0 0 48 48" fill="none" stroke="#c9a96a" stroke-width="1.1" aria-hidden="true">
+        <circle cx="24" cy="24" r="22" opacity=".5"/><circle cx="24" cy="24" r="18" opacity=".25"/>
+        <ellipse cx="24" cy="24" rx="8.2" ry="12" transform="rotate(35 24 24)"/>
+        <line x1="24" y1="24" x2="34" y2="13"/><circle cx="16.5" cy="17.5" r="3.2" opacity=".8"/>
+      </svg>
+      <div class="thanks">敬 候 垂 询</div>
+      <div class="thanks-en">At your service</div>
+      <div class="back-rule"></div>
+      <div class="back-sign">付锐 · Raymond Fu<br><em>英语教师 / 匹克球国家二级裁判员</em></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  var bar=document.getElementById('progress');
+  function onScroll(){
+    var h=document.documentElement;
+    var p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);
+    bar.style.width=(p*100)+'%';
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+  },{threshold:.12});
+  document.querySelectorAll('section .reveal').forEach(function(el){io.observe(el);});
+  // photo upload (local preview, remembered on this device)
+  (function(){
+    var box=document.getElementById('photoBox');
+    var input=document.getElementById('photoInput');
+    var img=document.getElementById('photoImg');
+    var KEY='raymondCardPhoto';
+    function show(src){ img.src=src; box.classList.add('filled'); }
+    try{ var saved=localStorage.getItem(KEY); if(saved) show(saved); }catch(e){}
+    input.addEventListener('change',function(){
+      var f=input.files&&input.files[0]; if(!f) return;
+      var r=new FileReader();
+      r.onload=function(){ show(r.result); try{localStorage.setItem(KEY,r.result);}catch(e){} };
+      r.readAsDataURL(f);
+    });
+  })();
+</script>
+</body>
+</html>
